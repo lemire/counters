@@ -224,5 +224,47 @@ event_aggregate bench(Function &&function, const bench_parameter &params) {
                params.min_time_ns, params.max_repeat, params.min_time_per_inner_ns);
 }
 
+/// Like `bench`, but calls `setup()` before every timed call of `function()`.
+/// The setup is never measured: it runs before the counters start.
+///
+/// Use it when each call needs fresh state that should not be timed, such as
+/// visiting the same data in a new random order on every call (so that the
+/// branch predictor cannot learn the sequence), restoring an input that the
+/// function modifies, or flushing a buffer.
+///
+/// To guarantee that `setup()` precedes each call, every sample times a single
+/// call: there is no inner repetition, and `min_time_per_inner_ns` is ignored.
+/// The function should therefore run for at least a few microseconds.
+template <class Setup, class Function>
+event_aggregate bench_with_setup(Setup &&setup, Function &&function,
+                                 const bench_parameter &params = bench_parameter{}) {
+  static thread_local event_collector collector;
+  setup();
+  function(); // warm up any caches, etc.
+  size_t N = params.min_repeat == 0 ? 1 : params.min_repeat;
+  // Warm-up, which also determines the number of samples N.
+  event_aggregate warm_aggregate{};
+  for (size_t i = 0; i < N; i++) {
+    setup();
+    collector.start();
+    function();
+    warm_aggregate << collector.end();
+    if ((i + 1 == N) && (warm_aggregate.total_elapsed_ns() < params.min_time_ns) &&
+        (N < params.max_repeat)) {
+      N *= 10;
+    }
+  }
+  // Measurement
+  event_aggregate aggregate{};
+  for (size_t i = 0; i < N; i++) {
+    setup();
+    collector.start();
+    function();
+    aggregate << collector.end();
+  }
+  aggregate.inner_count = 1;
+  return aggregate;
+}
+
 } // namespace counters
 #endif // COUNTERS_BENCH_H_

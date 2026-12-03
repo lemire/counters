@@ -54,6 +54,26 @@ Notes:
   metrics (the caller observes results "as if" the callable ran once). Timings are then divided by the number of repetitions. This might be problematic in some cases, so use some care in interpreting the results from short functions.
 
 
+- **Untimed setup before each call**
+
+`bench_with_setup(setup, function)` (optionally with a `bench_parameter`)
+calls `setup()` before every timed call of `function()`; the setup is never
+measured. It is useful when each call needs fresh state: data visited in a new
+random order on every call (so that the branch predictor cannot memorize the
+sequence), an input that the function modifies, and so forth.
+
+```cpp
+std::vector<uint32_t> order(n);
+std::iota(order.begin(), order.end(), 0);
+std::mt19937_64 rng(42);
+auto agg = counters::bench_with_setup(
+    [&] { std::shuffle(order.begin(), order.end(), rng); }, // not timed
+    [&] { for (uint32_t k : order) parse(inputs[k]); });   // timed
+```
+
+Each sample then times exactly one call (there is no inner repetition), so
+the function should run for at least a few microseconds.
+
 *WARNINGS*:
 - It might matter a great deal whether function is inlineable. Inlining can drastically change the working being benchmarked. 
 - Care should be taken that the call to `function()` is not optimized away. You can avoid such problems by saving results to a volatile variable (although not too often in a tight loop). You may also want to add synchronization and other features.

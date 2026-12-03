@@ -1,5 +1,8 @@
 #include "counters/bench.h"
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <vector>
 
 volatile int sink = 0;
 
@@ -45,5 +48,27 @@ int main() {
   auto agg_memcpy = bench([&] { std::memcpy(dst.data(), src.data(), src.size()); }, p);
   printf("memcpy 1MB: elapsed_ns=%f total_ns=%f iterations=%d instructions=%f branches=%f branch_misses=%f cache_misses=%f speed=%f GB/s\n",
          agg_memcpy.elapsed_ns(), agg_memcpy.total_elapsed_ns(), agg_memcpy.iteration_count(), agg_memcpy.instructions(), agg_memcpy.branches(), agg_memcpy.branch_misses(), agg_memcpy.cache_misses(), (double(src.size()) * agg_memcpy.iteration_count()) / agg_memcpy.total_elapsed_ns());
+  // bench_with_setup: the setup runs before every timed call and is not
+  // measured. Here it does far more work than the function.
+  size_t setups = 0, calls = 0;
+  std::vector<int> data(4096);
+  auto agg_setup = counters::bench_with_setup(
+      [&] {
+        setups++;
+        for (size_t i = 0; i < data.size(); i++) data[i] = fib(10) + int(i);
+      },
+      [&] {
+        calls++;
+        int s = 0;
+        for (int x : data) s += x;
+        sink += s;
+      },
+      p);
+  printf("with setup: elapsed_ns=%f total_ns=%f iterations=%d instructions=%f branches=%f branch_misses=%f cache_misses=%f\n",
+         agg_setup.elapsed_ns(), agg_setup.total_elapsed_ns(), agg_setup.iteration_count(), agg_setup.instructions(), agg_setup.branches(), agg_setup.branch_misses(), agg_setup.cache_misses());
+  if (setups != calls || agg_setup.inner_count != 1) {
+    printf("error: setup ran %zu times for %zu calls\n", setups, calls);
+    return EXIT_FAILURE;
+  }
   return EXIT_SUCCESS;
 }

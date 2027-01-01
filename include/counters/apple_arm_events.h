@@ -193,36 +193,36 @@ typedef u64 kpc_config_t;
 /// @note This method does not requires root privileges.
 /// @details sysctl get(hw.cputype), get(hw.cpusubtype),
 ///                 get(hw.cpufamily), get(machdep.cpu.model)
-static int (*kpc_cpu_string)(char *buf, usize buf_size);
+inline int (*kpc_cpu_string)(char *buf, usize buf_size);
 
 /// Get the version of KPC that's being run.
 /// @return See `PMU version constants` above.
 /// @details sysctl get(kpc.pmu_version)
-static u32 (*kpc_pmu_version)(void);
+inline u32 (*kpc_pmu_version)(void);
 
 /// Get running PMC classes.
 /// @return See `class mask constants` above,
 ///         0 if error occurs or no class is set.
 /// @details sysctl get(kpc.counting)
-static u32 (*kpc_get_counting)(void);
+inline u32 (*kpc_get_counting)(void);
 
 /// Set PMC classes to enable counting.
 /// @param classes See `class mask constants` above, set 0 to shutdown counting.
 /// @return 0 for success.
 /// @details sysctl set(kpc.counting)
-static int (*kpc_set_counting)(u32 classes);
+inline int (*kpc_set_counting)(u32 classes);
 
 /// Get running PMC classes for current thread.
 /// @return See `class mask constants` above,
 ///         0 if error occurs or no class is set.
 /// @details sysctl get(kpc.thread_counting)
-static u32 (*kpc_get_thread_counting)(void);
+inline u32 (*kpc_get_thread_counting)(void);
 
 /// Set PMC classes to enable counting for current thread.
 /// @param classes See `class mask constants` above, set 0 to shutdown counting.
 /// @return 0 for success.
 /// @details sysctl set(kpc.thread_counting)
-static int (*kpc_set_thread_counting)(u32 classes);
+inline int (*kpc_set_thread_counting)(u32 classes);
 
 /// Get how many config registers there are for a given mask.
 /// For example: Intel may returns 1 for `KPC_CLASS_FIXED_MASK`,
@@ -231,7 +231,7 @@ static int (*kpc_set_thread_counting)(u32 classes);
 /// @return 0 if error occurs or no class is set.
 /// @note This method does not requires root privileges.
 /// @details sysctl get(kpc.config_count)
-static u32 (*kpc_get_config_count)(u32 classes);
+inline u32 (*kpc_get_config_count)(u32 classes);
 
 /// Get config registers.
 /// @param classes see `class mask constants` above.
@@ -239,7 +239,7 @@ static u32 (*kpc_get_config_count)(u32 classes);
 ///               kpc_get_config_count(classes) * sizeof(kpc_config_t).
 /// @return 0 for success.
 /// @details sysctl get(kpc.config_count), get(kpc.config)
-static int (*kpc_get_config)(u32 classes, kpc_config_t *config);
+inline int (*kpc_get_config)(u32 classes, kpc_config_t *config);
 
 /// Set config registers.
 /// @param classes see `class mask constants` above.
@@ -247,7 +247,7 @@ static int (*kpc_get_config)(u32 classes, kpc_config_t *config);
 ///               kpc_get_config_count(classes) * sizeof(kpc_config_t).
 /// @return 0 for success.
 /// @details sysctl get(kpc.config_count), set(kpc.config)
-static int (*kpc_set_config)(u32 classes, kpc_config_t *config);
+inline int (*kpc_set_config)(u32 classes, kpc_config_t *config);
 
 /// Get how many counters there are for a given mask.
 /// For example: Intel may returns 3 for `KPC_CLASS_FIXED_MASK`,
@@ -255,7 +255,7 @@ static int (*kpc_set_config)(u32 classes, kpc_config_t *config);
 /// @param classes See `class mask constants` above.
 /// @note This method does not requires root privileges.
 /// @details sysctl get(kpc.counter_count)
-static u32 (*kpc_get_counter_count)(u32 classes);
+inline u32 (*kpc_get_counter_count)(u32 classes);
 
 /// Get counter accumulations.
 /// If `all_cpus` is true, the buffer count should not smaller than
@@ -268,7 +268,7 @@ static u32 (*kpc_get_counter_count)(u32 classes);
 /// @param buf Buffer to receive counter's value.
 /// @return 0 for success.
 /// @details sysctl get(hw.ncpu), get(kpc.counter_count), get(kpc.counters)
-static int (*kpc_get_cpu_counters)(bool all_cpus, u32 classes, int *curcpu,
+inline int (*kpc_get_cpu_counters)(bool all_cpus, u32 classes, int *curcpu,
                                    u64 *buf);
 
 /// Get counter accumulations for current thread.
@@ -278,96 +278,96 @@ static int (*kpc_get_cpu_counters)(bool all_cpus, u32 classes, int *curcpu,
 /// @param buf Buffer to receive counter's value.
 /// @return 0 for success.
 /// @details sysctl get(kpc.thread_counters)
-static int (*kpc_get_thread_counters)(u32 tid, u32 buf_count, u64 *buf);
+inline int (*kpc_get_thread_counters)(u32 tid, u32 buf_count, u64 *buf);
 
 /// Acquire/release the counters used by the Power Manager.
 /// @param val 1:acquire, 0:release
 /// @return 0 for success.
 /// @details sysctl set(kpc.force_all_ctrs)
-static int (*kpc_force_all_ctrs_set)(int val);
+inline int (*kpc_force_all_ctrs_set)(int val);
 
 /// Get the state of all_ctrs.
 /// @return 0 for success.
 /// @details sysctl get(kpc.force_all_ctrs)
-static int (*kpc_force_all_ctrs_get)(int *val_out);
+inline int (*kpc_force_all_ctrs_get)(int *val_out);
 
 /// Set number of actions, should be `KPERF_ACTION_MAX`.
 /// @details sysctl set(kperf.action.count)
-static int (*kperf_action_count_set)(u32 count);
+inline int (*kperf_action_count_set)(u32 count);
 
 /// Get number of actions.
 /// @details sysctl get(kperf.action.count)
-static int (*kperf_action_count_get)(u32 *count);
+inline int (*kperf_action_count_get)(u32 *count);
 
 /// Set what to sample when a trigger fires an action, e.g.
 /// `KPERF_SAMPLER_PMC_CPU`.
 /// @details sysctl set(kperf.action.samplers)
-static int (*kperf_action_samplers_set)(u32 actionid, u32 sample);
+inline int (*kperf_action_samplers_set)(u32 actionid, u32 sample);
 
 /// Get what to sample when a trigger fires an action.
 /// @details sysctl get(kperf.action.samplers)
-static int (*kperf_action_samplers_get)(u32 actionid, u32 *sample);
+inline int (*kperf_action_samplers_get)(u32 actionid, u32 *sample);
 
 /// Apply a task filter to the action, -1 to disable filter.
 /// @details sysctl set(kperf.action.filter_by_task)
-static int (*kperf_action_filter_set_by_task)(u32 actionid, i32 port);
+inline int (*kperf_action_filter_set_by_task)(u32 actionid, i32 port);
 
 /// Apply a pid filter to the action, -1 to disable filter.
 /// @details sysctl set(kperf.action.filter_by_pid)
-static int (*kperf_action_filter_set_by_pid)(u32 actionid, i32 pid);
+inline int (*kperf_action_filter_set_by_pid)(u32 actionid, i32 pid);
 
 /// Set number of time triggers, should be `KPERF_TIMER_MAX`.
 /// @details sysctl set(kperf.timer.count)
-static int (*kperf_timer_count_set)(u32 count);
+inline int (*kperf_timer_count_set)(u32 count);
 
 /// Get number of time triggers.
 /// @details sysctl get(kperf.timer.count)
-static int (*kperf_timer_count_get)(u32 *count);
+inline int (*kperf_timer_count_get)(u32 *count);
 
 /// Set timer number and period.
 /// @details sysctl set(kperf.timer.period)
-static int (*kperf_timer_period_set)(u32 actionid, u64 tick);
+inline int (*kperf_timer_period_set)(u32 actionid, u64 tick);
 
 /// Get timer number and period.
 /// @details sysctl get(kperf.timer.period)
-static int (*kperf_timer_period_get)(u32 actionid, u64 *tick);
+inline int (*kperf_timer_period_get)(u32 actionid, u64 *tick);
 
 /// Set timer number and actionid.
 /// @details sysctl set(kperf.timer.action)
-static int (*kperf_timer_action_set)(u32 actionid, u32 timerid);
+inline int (*kperf_timer_action_set)(u32 actionid, u32 timerid);
 
 /// Get timer number and actionid.
 /// @details sysctl get(kperf.timer.action)
-static int (*kperf_timer_action_get)(u32 actionid, u32 *timerid);
+inline int (*kperf_timer_action_get)(u32 actionid, u32 *timerid);
 
 /// Set which timer ID does PET (Profile Every Thread).
 /// @details sysctl set(kperf.timer.pet_timer)
-static int (*kperf_timer_pet_set)(u32 timerid);
+inline int (*kperf_timer_pet_set)(u32 timerid);
 
 /// Get which timer ID does PET (Profile Every Thread).
 /// @details sysctl get(kperf.timer.pet_timer)
-static int (*kperf_timer_pet_get)(u32 *timerid);
+inline int (*kperf_timer_pet_get)(u32 *timerid);
 
 /// Enable or disable sampling.
 /// @details sysctl set(kperf.sampling)
-static int (*kperf_sample_set)(u32 enabled);
+inline int (*kperf_sample_set)(u32 enabled);
 
 /// Get is currently sampling.
 /// @details sysctl get(kperf.sampling)
-static int (*kperf_sample_get)(u32 *enabled);
+inline int (*kperf_sample_get)(u32 *enabled);
 
 /// Reset kperf: stop sampling, kdebug, timers and actions.
 /// @return 0 for success.
-static int (*kperf_reset)(void);
+inline int (*kperf_reset)(void);
 
 /// Nanoseconds to CPU ticks.
-static u64 (*kperf_ns_to_ticks)(u64 ns);
+inline u64 (*kperf_ns_to_ticks)(u64 ns);
 
 /// CPU ticks to nanoseconds.
-static u64 (*kperf_ticks_to_ns)(u64 ticks);
+inline u64 (*kperf_ticks_to_ns)(u64 ticks);
 
 /// CPU ticks frequency (mach_absolute_time).
-static u64 (*kperf_tick_frequency)(void);
+inline u64 (*kperf_tick_frequency)(void);
 
 // -----------------------------------------------------------------------------
 // <kperfdata.framework> header (reverse engineered)
@@ -459,7 +459,7 @@ typedef enum {
 } kpep_config_error_code;
 
 /// Error description for kpep_config_error_code.
-static const char *kpep_config_error_names[KPEP_CONFIG_ERROR_MAX] = {
+inline const char *kpep_config_error_names[KPEP_CONFIG_ERROR_MAX] = {
     "none",
     "invalid argument",
     "out of memory",
@@ -478,7 +478,7 @@ static const char *kpep_config_error_names[KPEP_CONFIG_ERROR_MAX] = {
     "check errno"};
 
 /// Error description.
-static const char *kpep_config_error_desc(int code) {
+inline const char *kpep_config_error_desc(int code) {
   if (0 <= code && code < KPEP_CONFIG_ERROR_MAX) {
     return kpep_config_error_names[code];
   }
@@ -489,10 +489,10 @@ static const char *kpep_config_error_desc(int code) {
 /// @param db A kpep db, see kpep_db_create()
 /// @param cfg_ptr A pointer to receive the new config.
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_config_create)(kpep_db *db, kpep_config **cfg_ptr);
+inline int (*kpep_config_create)(kpep_db *db, kpep_config **cfg_ptr);
 
 /// Free the config.
-static void (*kpep_config_free)(kpep_config *cfg);
+inline void (*kpep_config_free)(kpep_config *cfg);
 
 /// Add an event to config.
 /// @param cfg The config.
@@ -502,27 +502,27 @@ static void (*kpep_config_free)(kpep_config *cfg);
 ///            If return value is `CONFLICTING_EVENTS`, this bitmap contains
 ///            the conflicted event indices, e.g. "1 << 2" means index 2.
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_config_add_event)(kpep_config *cfg, kpep_event **ev_ptr,
+inline int (*kpep_config_add_event)(kpep_config *cfg, kpep_event **ev_ptr,
                                     u32 flag, u32 *err);
 
 /// Remove event at index.
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_config_remove_event)(kpep_config *cfg, usize idx);
+inline int (*kpep_config_remove_event)(kpep_config *cfg, usize idx);
 
 /// Force all counters.
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_config_force_counters)(kpep_config *cfg);
+inline int (*kpep_config_force_counters)(kpep_config *cfg);
 
 /// Get events count.
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_config_events_count)(kpep_config *cfg, usize *count_ptr);
+inline int (*kpep_config_events_count)(kpep_config *cfg, usize *count_ptr);
 
 /// Get all event pointers.
 /// @param buf A buffer to receive event pointers.
 /// @param buf_size The buffer's size in bytes, should not smaller than
 ///                 kpep_config_events_count() * sizeof(void *).
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_config_events)(kpep_config *cfg, kpep_event **buf,
+inline int (*kpep_config_events)(kpep_config *cfg, kpep_event **buf,
                                  usize buf_size);
 
 /// Get kpc register configs.
@@ -530,80 +530,80 @@ static int (*kpep_config_events)(kpep_config *cfg, kpep_event **buf,
 /// @param buf_size The buffer's size in bytes, should not smaller than
 ///                 kpep_config_kpc_count() * sizeof(kpc_config_t).
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_config_kpc)(kpep_config *cfg, kpc_config_t *buf,
+inline int (*kpep_config_kpc)(kpep_config *cfg, kpc_config_t *buf,
                               usize buf_size);
 
 /// Get kpc register config count.
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_config_kpc_count)(kpep_config *cfg, usize *count_ptr);
+inline int (*kpep_config_kpc_count)(kpep_config *cfg, usize *count_ptr);
 
 /// Get kpc classes.
 /// @param classes See `class mask constants` above.
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_config_kpc_classes)(kpep_config *cfg, u32 *classes_ptr);
+inline int (*kpep_config_kpc_classes)(kpep_config *cfg, u32 *classes_ptr);
 
 /// Get the index mapping from event to counter.
 /// @param buf A buffer to receive indexes.
 /// @param buf_size The buffer's size in bytes, should not smaller than
 ///                 kpep_config_events_count() * sizeof(kpc_config_t).
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_config_kpc_map)(kpep_config *cfg, usize *buf, usize buf_size);
+inline int (*kpep_config_kpc_map)(kpep_config *cfg, usize *buf, usize buf_size);
 
 /// Open a kpep database file in "/usr/share/kpep/" or "/usr/local/share/kpep/".
 /// @param name File name, for example "haswell", "cpu_100000c_1_92fb37c8".
 ///             Pass NULL for current CPU.
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_db_create)(const char *name, kpep_db **db_ptr);
+inline int (*kpep_db_create)(const char *name, kpep_db **db_ptr);
 
 /// Free the kpep database.
-static void (*kpep_db_free)(kpep_db *db);
+inline void (*kpep_db_free)(kpep_db *db);
 
 /// Get the database's name.
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_db_name)(kpep_db *db, const char **name);
+inline int (*kpep_db_name)(kpep_db *db, const char **name);
 
 /// Get the event alias count.
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_db_aliases_count)(kpep_db *db, usize *count);
+inline int (*kpep_db_aliases_count)(kpep_db *db, usize *count);
 
 /// Get all alias.
 /// @param buf A buffer to receive all alias strings.
 /// @param buf_size The buffer's size in bytes,
 ///        should not smaller than kpep_db_aliases_count() * sizeof(void *).
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_db_aliases)(kpep_db *db, const char **buf, usize buf_size);
+inline int (*kpep_db_aliases)(kpep_db *db, const char **buf, usize buf_size);
 
 /// Get counters count for given classes.
 /// @param classes 1: Fixed, 2: Configurable.
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_db_counters_count)(kpep_db *db, u8 classes, usize *count);
+inline int (*kpep_db_counters_count)(kpep_db *db, u8 classes, usize *count);
 
 /// Get all event count.
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_db_events_count)(kpep_db *db, usize *count);
+inline int (*kpep_db_events_count)(kpep_db *db, usize *count);
 
 /// Get all events.
 /// @param buf A buffer to receive all event pointers.
 /// @param buf_size The buffer's size in bytes,
 ///        should not smaller than kpep_db_events_count() * sizeof(void *).
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_db_events)(kpep_db *db, kpep_event **buf, usize buf_size);
+inline int (*kpep_db_events)(kpep_db *db, kpep_event **buf, usize buf_size);
 
 /// Get one event by name.
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_db_event)(kpep_db *db, const char *name, kpep_event **ev_ptr);
+inline int (*kpep_db_event)(kpep_db *db, const char *name, kpep_event **ev_ptr);
 
 /// Get event's name.
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_event_name)(kpep_event *ev, const char **name_ptr);
+inline int (*kpep_event_name)(kpep_event *ev, const char **name_ptr);
 
 /// Get event's alias.
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_event_alias)(kpep_event *ev, const char **alias_ptr);
+inline int (*kpep_event_alias)(kpep_event *ev, const char **alias_ptr);
 
 /// Get event's description.
 /// @return kpep_config_error_code, 0 for success.
-static int (*kpep_event_description)(kpep_event *ev, const char **str_ptr);
+inline int (*kpep_event_description)(kpep_event *ev, const char **str_ptr);
 
 // -----------------------------------------------------------------------------
 // load kperf/kperfdata dynamic library
@@ -618,7 +618,7 @@ typedef struct {
 #define lib_symbol_def(name) \
   { #name, (void **)&name }
 
-static const lib_symbol lib_symbols_kperf[] = {
+inline const lib_symbol lib_symbols_kperf[] = {
     lib_symbol_def(kpc_pmu_version),
     lib_symbol_def(kpc_cpu_string),
     lib_symbol_def(kpc_set_counting),
@@ -655,7 +655,7 @@ static const lib_symbol lib_symbols_kperf[] = {
     lib_symbol_def(kperf_tick_frequency),
 };
 
-static const lib_symbol lib_symbols_kperfdata[] = {
+inline const lib_symbol lib_symbols_kperfdata[] = {
     lib_symbol_def(kpep_config_create),
     lib_symbol_def(kpep_config_free),
     lib_symbol_def(kpep_config_add_event),
@@ -685,14 +685,14 @@ static const lib_symbol lib_symbols_kperfdata[] = {
 #define lib_path_kperfdata \
   "/System/Library/PrivateFrameworks/kperfdata.framework/kperfdata"
 
-static bool lib_inited = false;
-static bool lib_has_err = false;
-static char lib_err_msg[256];
+inline bool lib_inited = false;
+inline bool lib_has_err = false;
+inline char lib_err_msg[256];
 
-static void *lib_handle_kperf = NULL;
-static void *lib_handle_kperfdata = NULL;
+inline void *lib_handle_kperf = NULL;
+inline void *lib_handle_kperfdata = NULL;
 
-static void lib_deinit(void) {
+inline void lib_deinit(void) {
   lib_inited = false;
   lib_has_err = false;
   if (lib_handle_kperf) dlclose(lib_handle_kperf);
@@ -709,7 +709,7 @@ static void lib_deinit(void) {
   }
 }
 
-static bool lib_init(void) {
+inline bool lib_init(void) {
 #define return_err()    \
   do {                  \
     lib_deinit();       \
@@ -837,7 +837,7 @@ typedef struct {
 } event_alias;
 
 /// Event names from /usr/share/kpep/<name>.plist
-static const event_alias profile_events[] = {
+inline const event_alias profile_events[] = {
     {"cycles",
      {
          "FIXED_CYCLES",             // Apple A7-A15
@@ -880,7 +880,7 @@ static const event_alias profile_events[] = {
      }},
 };
 
-static kpep_event *get_event(kpep_db *db, const event_alias *alias) {
+inline kpep_event *get_event(kpep_db *db, const event_alias *alias) {
   for (usize j = 0; j < EVENT_NAME_MAX; j++) {
     const char *name = alias->names[j];
     if (!name) break;
